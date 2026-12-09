@@ -1,0 +1,22 @@
+# Java / Maven
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# 本地目录（仓库仅保留后端代码）
+frontend/
+database/
+
+# 日志与系统文件
+*.log
+Thumbs.db
+.DS_Store
+
+# 本地敏感配置
+application-dev.yml
