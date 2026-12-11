@@ -25,6 +25,19 @@ spring:
     default-property-inclusion: non_null
 mybatis-plus:
   type-aliases-package: com.hmdp.entity # 别名扫描包
+hmdp:
+  # 认证限流与有效期配置，限流阈值设为 0 或负数表示关闭
+  auth:
+    code-ttl: 5m              # 验证码有效期
+    code-cooldown: 60s        # 同手机号发送间隔
+    code-lock-ttl: 15m        # 验证码错误超限后的锁定时间
+    code-max-attempts: 5      # 单个验证码最大错误次数
+    code-daily-limit: 10      # 单手机号每日发送上限
+    code-ip-limit: 20         # 单 IP 每小时发送上限
+    password-max-attempts: 5  # 密码连续错误锁定阈值
+    password-lock-ttl: 15m    # 密码锁定时间
+    token-ttl: 10h            # 登录 token 有效期（滑动续期）
+    token-refresh-threshold: 30m # 剩余有效期低于该值时续期
 logging:
   level:
     com.hmdp: debug

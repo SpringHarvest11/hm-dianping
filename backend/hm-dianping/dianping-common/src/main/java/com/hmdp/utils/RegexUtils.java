@@ -3,7 +3,7 @@ package com.hmdp.utils;
 import cn.hutool.core.util.StrUtil;
 
 /**
- * @author 虎哥
+ * @author nie
  */
 public class RegexUtils {
     /**
@@ -30,6 +30,15 @@ public class RegexUtils {
      */
     public static boolean isCodeInvalid(String code){
         return mismatch(code, RegexPatterns.VERIFY_CODE_REGEX);
+    }
+
+    /**
+     * 是否是无效短信验证码格式
+     * @param code 要校验的验证码
+     * @return true:不符合，false：符合
+     */
+    public static boolean isSmsCodeInvalid(String code){
+        return mismatch(code, RegexPatterns.SMS_CODE_REGEX);
     }
 
     // 校验是否不符合正则格式

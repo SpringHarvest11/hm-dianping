@@ -5,9 +5,9 @@ package com.hmdp.utils;
  */
 public abstract class RegexPatterns {
     /**
-     * 手机号正则
+     * 手机号正则（大陆 11 位号码，覆盖 13x-19x 常见号段）
      */
-    public static final String PHONE_REGEX = "^1([38][0-9]|4[579]|5[0-3,5-9]|6[6]|7[0135678]|9[89])\\d{8}$";
+    public static final String PHONE_REGEX = "^1(?:3\\d|4[014-9]|5[0-35-9]|6[2567]|7[0-8]|8\\d|9\\d)\\d{8}$";
     /**
      * 邮箱正则
      */
@@ -20,5 +20,9 @@ public abstract class RegexPatterns {
      * 验证码正则, 6位数字或字母
      */
     public static final String VERIFY_CODE_REGEX = "^[a-zA-Z\\d]{6}$";
+    /**
+     * 短信验证码正则, 6位数字
+     */
+    public static final String SMS_CODE_REGEX = "^\\d{6}$";
 
 }

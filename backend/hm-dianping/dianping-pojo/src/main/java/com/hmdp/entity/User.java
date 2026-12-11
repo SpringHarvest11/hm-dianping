@@ -3,6 +3,7 @@ package com.hmdp.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -38,8 +39,9 @@ public class User implements Serializable {
     private String phone;
 
     /**
-     * 密码，加密存储
+     * 密码，加密存储；禁止序列化到接口响应
      */
+    @JsonIgnore
     private String password;
 
     /**
