@@ -25,6 +25,18 @@ public class RedisConstants {
     public static final Long CACHE_SHOP_TTL = 30L;
     public static final String CACHE_SHOP_KEY = "cache:shop:";
 
+    /** 商铺分页缓存版本号，商铺写操作递增该值使旧分页缓存整体失效 */
+    public static final String CACHE_SHOP_LIST_VERSION_KEY = "cache:shop:list:version";
+    /** 按分类分页缓存：cache:shop:type:{version}:{typeId}:{current} */
+    public static final String CACHE_SHOP_TYPE_PAGE_KEY = "cache:shop:type:";
+    /** 按名称搜索分页缓存：cache:shop:name:{version}:{keywordMd5}:{current} */
+    public static final String CACHE_SHOP_NAME_PAGE_KEY = "cache:shop:name:";
+    /** 商铺分类列表缓存 */
+    public static final String CACHE_SHOP_TYPE_LIST_KEY = "cache:shop-type:list";
+    /** 缓存重建互斥锁：lock:cache:{cacheKey} */
+    public static final String LOCK_CACHE_KEY = "lock:cache:";
+    public static final Long LOCK_CACHE_TTL = 5L;
+
     public static final String LOCK_SHOP_KEY = "lock:shop:";
     public static final Long LOCK_SHOP_TTL = 10L;
 

@@ -38,6 +38,10 @@ hmdp:
     password-lock-ttl: 15m    # 密码锁定时间
     token-ttl: 10h            # 登录 token 有效期（滑动续期）
     token-refresh-threshold: 30m # 剩余有效期低于该值时续期
+  cache:
+    shop-page-ttl: 10m        # 商铺分页查询缓存有效期
+    empty-ttl: 1m             # 空结果短缓存，防穿透
+    type-list-ttl: 1h         # 商铺分类列表缓存有效期
 logging:
   level:
     com.hmdp: debug
