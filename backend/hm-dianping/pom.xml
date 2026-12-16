@@ -25,6 +25,7 @@
         <lombok.version>1.18.48</lombok.version>
         <mybatis-plus.version>3.5.19</mybatis-plus.version>
         <hutool.version>5.8.48</hutool.version>
+        <aliyun-oss.version>3.18.5</aliyun-oss.version>
     </properties>
 
     <dependencyManagement>
@@ -48,6 +49,11 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun-oss.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

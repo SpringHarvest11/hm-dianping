@@ -23,6 +23,10 @@ spring:
           time-between-eviction-runs: 10s
   jackson:
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
 mybatis-plus:
   type-aliases-package: com.hmdp.entity # 别名扫描包
 hmdp:
@@ -42,6 +46,11 @@ hmdp:
     shop-page-ttl: 10m        # 商铺分页查询缓存有效期
     empty-ttl: 1m             # 空结果短缓存，防穿透
     type-list-ttl: 1h         # 商铺分类列表缓存有效期
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    bucket: hemadianping
+    access-key-id: ${hmdp.oss.access-key-id}
+    access-key-secret: ${hmdp.oss.access-key-secret}
 logging:
   level:
     com.hmdp: debug
