@@ -45,6 +45,7 @@ public class RedisConstants {
     /** 用户关注集合：follow:{userId}，成员为被关注用户 id */
     public static final String FOLLOW_KEY = "follow:";
     public static final String FEED_KEY = "feed:";
+    /** 商铺 GEO 索引：shop:geo:{typeId}，member 为商铺 id */
     public static final String SHOP_GEO_KEY = "shop:geo:";
     public static final String USER_SIGN_KEY = "sign:";
 }

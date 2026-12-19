@@ -60,16 +60,21 @@ public class ShopController {
 
     /**
      * 根据商铺类型分页查询商铺信息
+     * 传入经纬度时按距离由近到远查询并返回距离（米）；未传时走原有分页逻辑
      * @param typeId 商铺类型
      * @param current 页码
+     * @param x 经度（可选）
+     * @param y 纬度（可选）
      * @return 商铺列表
      */
     @GetMapping("/of/type")
     public Result queryShopByType(
             @RequestParam("typeId") Integer typeId,
-            @RequestParam(value = "current", defaultValue = "1") Integer current
+            @RequestParam(value = "current", defaultValue = "1") Integer current,
+            @RequestParam(value = "x", required = false) Double x,
+            @RequestParam(value = "y", required = false) Double y
     ) {
-        return Result.ok(shopService.queryShopByType(typeId, current));
+        return Result.ok(shopService.queryShopByType(typeId, current, x, y));
     }
 
     /**
