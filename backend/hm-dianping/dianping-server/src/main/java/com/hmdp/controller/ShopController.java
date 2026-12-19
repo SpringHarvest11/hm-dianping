@@ -67,7 +67,7 @@ public class ShopController {
     @GetMapping("/of/type")
     public Result queryShopByType(
             @RequestParam("typeId") Integer typeId,
-            @RequestParam(value = "current", defaultValue = "10") Integer current
+            @RequestParam(value = "current", defaultValue = "1") Integer current
     ) {
         return Result.ok(shopService.queryShopByType(typeId, current));
     }
@@ -81,7 +81,7 @@ public class ShopController {
     @GetMapping("/of/name")
     public Result queryShopByName(
             @RequestParam(value = "name", required = false) String name,
-            @RequestParam(value = "current", defaultValue = "10") Integer current
+            @RequestParam(value = "current", defaultValue = "1") Integer current
     ) {
         return Result.ok(shopService.queryShopByName(name, current));
     }

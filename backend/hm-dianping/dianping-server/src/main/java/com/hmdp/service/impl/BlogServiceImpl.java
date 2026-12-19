@@ -1,18 +1,22 @@
 package com.hmdp.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.hmdp.dto.ScrollResult;
 import com.hmdp.dto.UserDTO;
 import com.hmdp.entity.Blog;
 import com.hmdp.entity.User;
 import com.hmdp.exception.BizException;
 import com.hmdp.mapper.BlogMapper;
 import com.hmdp.service.IBlogService;
+import com.hmdp.service.IFollowService;
+import com.hmdp.service.IShopService;
 import com.hmdp.service.IUserService;
 import com.hmdp.utils.RedisConstants;
 import com.hmdp.utils.SystemConstants;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -40,13 +44,39 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     private IUserService userService;
 
     @Resource
+    private IShopService shopService;
+
+    @Resource
+    private IFollowService followService;
+
+    @Resource
     private StringRedisTemplate stringRedisTemplate;
 
     @Override
     public Long saveBlog(Blog blog, Long userId) {
+        if (blog.getShopId() == null) {
+            throw new BizException("请选择关联商户");
+        }
+        if (shopService.getById(blog.getShopId()) == null) {
+            throw new BizException("关联的商户不存在");
+        }
         blog.setUserId(userId);
         save(blog);
+        pushToFollowerFeeds(blog);
         return blog.getId();
+    }
+
+    private void pushToFollowerFeeds(Blog blog) {
+        List<Long> followerIds = followService.queryFollowerIds(blog.getUserId());
+        if (followerIds.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        String member = blog.getId().toString();
+        for (Long followerId : followerIds) {
+            stringRedisTemplate.opsForZSet()
+                    .add(RedisConstants.FEED_KEY + followerId, member, now);
+        }
     }
 
     @Override
@@ -137,6 +167,75 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         });
         fillIsLike(records, userId);
         return records;
+    }
+
+    @Override
+    public List<Blog> queryBlogOfUser(Long userId, Integer current, Long viewerId) {
+        List<Blog> records = query()
+                .eq("user_id", userId)
+                .page(new Page<>(normalizePage(current), SystemConstants.MAX_PAGE_SIZE))
+                .getRecords();
+        fillIsLike(records, viewerId);
+        return records;
+    }
+
+    @Override
+    public ScrollResult queryBlogOfFollow(Long max, Integer offset, Long userId) {
+        int start = offset == null || offset < 0 ? 0 : offset;
+        Set<ZSetOperations.TypedTuple<String>> tuples = stringRedisTemplate.opsForZSet()
+                .reverseRangeByScoreWithScores(RedisConstants.FEED_KEY + userId,
+                        0, max, start, SystemConstants.MAX_PAGE_SIZE);
+        ScrollResult result = new ScrollResult();
+        if (tuples == null || tuples.isEmpty()) {
+            result.setList(Collections.emptyList());
+            result.setMinTime(max);
+            result.setOffset(0);
+            return result;
+        }
+
+        List<Long> ids = new ArrayList<>(tuples.size());
+        long minTime = 0;
+        int nextOffset = 1;
+        for (ZSetOperations.TypedTuple<String> tuple : tuples) {
+            ids.add(Long.valueOf(tuple.getValue()));
+            long time = tuple.getScore().longValue();
+            if (time == minTime) {
+                nextOffset++;
+            } else {
+                minTime = time;
+                nextOffset = 1;
+            }
+        }
+        // minTime 与 max 相同说明当前页仍停留在同一时间戳分组，偏移量需累加
+        nextOffset = minTime == max ? nextOffset + start : nextOffset;
+
+        Map<Long, Blog> blogMap = listByIds(ids).stream()
+                .collect(Collectors.toMap(Blog::getId, Function.identity()));
+        Set<Long> authorIds = blogMap.values().stream()
+                .map(Blog::getUserId)
+                .collect(Collectors.toSet());
+        Map<Long, User> userMap = authorIds.isEmpty() ? Collections.emptyMap()
+                : userService.listByIds(authorIds).stream()
+                .collect(Collectors.toMap(User::getId, Function.identity()));
+        List<Blog> blogs = new ArrayList<>(ids.size());
+        for (Long id : ids) {
+            Blog blog = blogMap.get(id);
+            if (blog == null) {
+                continue;
+            }
+            User author = userMap.get(blog.getUserId());
+            if (author != null) {
+                blog.setName(author.getNickName());
+                blog.setIcon(author.getIcon());
+            }
+            blog.setIsLike(isLiked(id, userId));
+            blogs.add(blog);
+        }
+
+        result.setList(blogs);
+        result.setMinTime(minTime);
+        result.setOffset(nextOffset);
+        return result;
     }
 
     private boolean isLiked(Long blogId, Long userId) {

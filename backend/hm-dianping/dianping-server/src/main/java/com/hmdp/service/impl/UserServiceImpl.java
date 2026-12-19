@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import com.hmdp.config.AuthProperties;
 import com.hmdp.context.UserHolder;
 import com.hmdp.dto.LoginFormDTO;
+import com.hmdp.dto.UserDTO;
 import com.hmdp.entity.User;
 import com.hmdp.exception.BizException;
 import com.hmdp.mapper.UserMapper;
@@ -151,6 +152,19 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             throw new BizException("请输入验证码或密码");
         }
         return createToken(user);
+    }
+
+    @Override
+    public UserDTO queryUserById(Long userId) {
+        User user = getById(userId);
+        if (user == null) {
+            throw new BizException("用户不存在");
+        }
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setNickName(user.getNickName());
+        dto.setIcon(user.getIcon());
+        return dto;
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.hmdp.service;
 
 import com.baomidou.mybatisplus.spring.service.IService;
 import com.hmdp.dto.LoginFormDTO;
+import com.hmdp.dto.UserDTO;
 import com.hmdp.entity.User;
 
 /**
@@ -30,4 +31,9 @@ public interface IUserService extends IService<User> {
      * 注销当前 token 对应的会话，幂等。
      */
     void logout(String authorization);
+
+    /**
+     * 查询用户主页展示的基本信息：id、昵称、头像。
+     */
+    UserDTO queryUserById(Long userId);
 }

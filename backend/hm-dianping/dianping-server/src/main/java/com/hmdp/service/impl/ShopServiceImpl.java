@@ -91,6 +91,6 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     }
 
     private int normalizePage(Integer current) {
-        return current == null || current < 1 ? 10 : current;
+        return current == null || current < 1 ? 1 : current;
     }
 }

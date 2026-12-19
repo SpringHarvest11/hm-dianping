@@ -75,6 +75,14 @@ public class UserController {
     }
 
     /**
+     * 查询其他用户主页展示的基本信息（id、昵称、头像）。
+     */
+    @GetMapping("/{id}")
+    public Result queryUserById(@PathVariable("id") Long userId) {
+        return Result.ok(userService.queryUserById(userId));
+    }
+
+    /**
      * 查询用户详情，不返回创建/更新时间。
      */
     @GetMapping("/info/{id}")

@@ -56,6 +56,21 @@ public class BlogController {
         return Result.ok(blogService.queryMyBlog(user.getId(), current));
     }
 
+    @GetMapping("/of/user")
+    public Result queryBlogOfUser(@RequestParam("id") Long id,
+                                  @RequestParam(value = "current", defaultValue = "1") Integer current) {
+        UserDTO user = UserHolder.getUser();
+        Long viewerId = user == null ? null : user.getId();
+        return Result.ok(blogService.queryBlogOfUser(id, current, viewerId));
+    }
+
+    @GetMapping("/of/follow")
+    public Result queryBlogOfFollow(@RequestParam("lastId") Long max,
+                                    @RequestParam(value = "offset", defaultValue = "0") Integer offset) {
+        UserDTO user = UserHolder.getUser();
+        return Result.ok(blogService.queryBlogOfFollow(max, offset, user.getId()));
+    }
+
     @GetMapping("/hot")
     public Result queryHotBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {
         UserDTO user = UserHolder.getUser();

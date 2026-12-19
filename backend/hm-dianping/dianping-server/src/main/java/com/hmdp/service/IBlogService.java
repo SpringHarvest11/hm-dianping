@@ -1,5 +1,6 @@
 package com.hmdp.service;
 
+import com.hmdp.dto.ScrollResult;
 import com.hmdp.dto.UserDTO;
 import com.hmdp.entity.Blog;
 import com.baomidou.mybatisplus.spring.service.IService;
@@ -45,4 +46,17 @@ public interface IBlogService extends IService<Blog> {
      * 分页查询热门博客，按点赞数降序并填充作者信息；登录时填充当前用户的点赞状态。
      */
     List<Blog> queryHotBlog(Integer current, Long userId);
+
+    /**
+     * 分页查询指定用户发布的博客，并填充当前查看用户的点赞状态。
+     */
+    List<Blog> queryBlogOfUser(Long userId, Integer current, Long viewerId);
+
+    /**
+     * 滚动分页查询当前用户的关注收件箱，按发布时间倒序。
+     *
+     * @param max    上次返回的 minTime，首次传当前时间戳
+     * @param offset 上次返回的 offset，首次传 0
+     */
+    ScrollResult queryBlogOfFollow(Long max, Integer offset, Long userId);
 }
